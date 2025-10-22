@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Project Setup</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        pre { background-color: #f4f4f4; padding: 10px; border-radius: 5px; }
+        code { background-color: #eef; padding: 2px 4px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>Project Setup Instructions</h1>
+    <h2>1. Fixing execute.py</h2>
+    <p>Make sure the <code>execute.py</code> script is compatible with Python 3.11+ and uses Pandas 2.3. Here’s an example of a fix:</p>
+    <pre><code>import pandas as pd
+
+def main():
+    # Ensure compatibility with Pandas 2.3
+    df = pd.read_csv('data.csv')  # Use data.csv instead of data.xlsx
+    # (Assumed logic here)
+    result = df.describe()
+    result.to_json('result.json')
+
+if __name__ == '__main__':
+    main()</code></pre>
+
+    <h2>2. Convert data.xlsx to data.csv</h2>
+    <p>You can use the following Python code snippet to convert <code>data.xlsx</code> to <code>data.csv</code>:</p>
+    <pre><code>import pandas as pd
+
+df = pd.read_excel('data.xlsx')
+df.to_csv('data.csv', index=False)</code></pre>
+
+    <h2>3. GitHub Actions Workflow</h2>
+    <p>Create a new file at <code>.github/workflows/ci.yml</code> with the following content to set up your CI:</p>
+    <pre><code>name: CI
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+      - name: Set up Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas ruff
+      - name: Run ruff
+        run: ruff .
+      - name: Execute script
+        run: python execute.py > result.json
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./
+          publish_branch: gh-pages
+          publish_dir: ./result.json
+</code></pre>
+
+    <h2>4. Important Notes</h2>
+    <ul>
+        <li>Do not commit <code>result.json</code>; it will be generated in CI.</li>
+        <li>Ensure you have the correct permissions and setup for GitHub Pages in your repository settings.</li>
+    </ul>
+</body>
+</html>
